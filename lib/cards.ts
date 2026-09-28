@@ -109,14 +109,14 @@ export function statsCard(profile: Profile, theme: StatsTheme): string {
         `<g transform="translate(25, ${70 + i * 26})"><circle cx="5" cy="-5" r="4" fill="${p.icon}"/><text x="20" y="0" class="l">${label}:</text><text x="160" y="0" class="v">${xml(value)}</text></g>`,
     ),
   ].join("\n");
-  return frame(420, 195, p, `${name}'s GitHub stats`, body);
+  return frame(340, 195, p, `${name}'s GitHub stats`, body);
 }
 
 export function langsCard(profile: Profile, theme: StatsTheme): string {
   const p = PALETTES[theme];
   const all = languageShare(profile.repos);
   const top = all.slice(0, 6);
-  const width = 320;
+  const width = 360;
   const barW = width - 50;
   let x = 25;
   const segments = top
@@ -129,7 +129,7 @@ export function langsCard(profile: Profile, theme: StatsTheme): string {
     .join("");
   const legend = top
     .map((l, i) => {
-      const cx = 25 + (i % 2) * 140;
+      const cx = 25 + (i % 2) * 170;
       const cy = 90 + Math.floor(i / 2) * 24;
       return `<g transform="translate(${cx}, ${cy})"><circle cx="5" cy="-4" r="5" fill="${langColor(l.name)}"/><text x="16" y="0" class="s">${xml(l.name)} ${(l.share * 100).toFixed(1)}%</text></g>`;
     })
