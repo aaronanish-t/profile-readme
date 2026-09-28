@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# profile-readme
 
-## Getting Started
+Build the README that sits at the top of your GitHub profile. Enter a username and it fills in your bio, socials, tech stack and best repos from GitHub. Then you edit anything, reorder the sections, watch a live preview and copy the markdown.
 
-First, run the development server:
+## What it does
+
+- **Reads your real profile.** Your name, bio, X handle, website (it recognizes a LinkedIn URL there), and your public repos.
+- **Detects your tech stack** from your own repos' languages and topics, ordered by how often each one shows up. Forks don't count. You can switch between shields.io badges and skillicons.dev icons.
+- **Picks featured projects**: your own non-archived repos, ranked by stars and then by most recent push. You can show them as a list or as repo cards.
+- **Draws its own stats cards.** The stats, most-used-languages and repo cards are SVGs served by this app from `/api/card/*`, so your profile doesn't break when a third-party card service goes down. The contribution streak comes from streak-stats.demolab.com, which uses the same theme names.
+- **Saves your edits** in the browser, one draft per username. **Reset** starts over from GitHub.
+- **Shareable links**: `/?u=octocat` opens straight into that profile.
+
+## Running it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Anonymous GitHub API calls are limited to 60 an hour per IP, and each profile load or card render uses two. Set a token to raise that to 5,000:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# .env.local
+GITHUB_TOKEN=github_pat_...            # fine-grained token, no scopes needed for public data
+NEXT_PUBLIC_SITE_URL=https://your-deployment.example.com
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`NEXT_PUBLIC_SITE_URL` is the address card images point at in the generated markdown. It defaults to the address you opened the app on, which is wrong when that's `localhost`: GitHub can't reach your machine. The app shows a warning when that's the case.
 
-## Learn More
+## Putting it on your profile
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a public repo named exactly the same as your username (`octocat/octocat`).
+2. Copy the markdown, or download `README.md`, and commit it to that repo.
+3. It shows at the top of `github.com/<you>`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | What's there |
+| --- | --- |
+| `lib/github.ts` | Fetches and validates a user and their repos from the GitHub REST API |
+| `lib/tech.ts` | Tech catalog (badge colors, logos, skillicons ids) and stack detection |
+| `lib/defaults.ts` | First draft of the options from a profile |
+| `lib/generate.ts` | Options → markdown. Pure, and escapes everything that comes from GitHub |
+| `lib/cards.ts` | SVG stats, languages and repo cards |
+| `app/api/github/[username]` | Profile JSON for the editor |
+| `app/api/card/[kind]` | `stats`, `langs` and `repo` card images |
+| `components/` | Editor, live preview (sanitized, GitHub-style) and the page shell |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm test
+```
