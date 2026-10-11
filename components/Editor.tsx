@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { featurableRepos, rankRepos } from "@/lib/defaults";
+import { SNAKE_WORKFLOW_PATH, snakeUrl, snakeWorkflow } from "@/lib/snake";
 import { detectTech, TECH } from "@/lib/tech";
 import {
   SECTION_LABELS,
@@ -256,6 +257,17 @@ function StatsFields({ options, set }: { options: ReadmeOptions; set: SetFn }) {
       <Check label="Top languages" checked={s.topLangs} onChange={(topLangs) => set("stats", { topLangs })} />
       <Check label="Contribution streak" checked={s.streak} onChange={(streak) => set("stats", { streak })} />
       <Check label="Profile views counter" checked={s.visitors} onChange={(visitors) => set("stats", { visitors })} />
+      <Check label="Contribution snake" checked={s.snake} onChange={(snake) => set("stats", { snake })} />
+      {s.snake && (
+        <div className="ml-6 flex flex-col gap-3">
+          <Check
+            label="Show this year's contribution count above it"
+            checked={s.snakeCount}
+            onChange={(snakeCount) => set("stats", { snakeCount })}
+          />
+          <SnakeSetup key={options.login} login={options.login} withCount={s.snakeCount} />
+        </div>
+      )}
       <label className="flex flex-col gap-1 text-xs font-medium text-muted">
         Card theme
         <select
@@ -271,6 +283,76 @@ function StatsFields({ options, set }: { options: ReadmeOptions; set: SetFn }) {
         </select>
       </label>
     </>
+  );
+}
+
+type SnakeStatus = "checking" | "found" | "missing";
+
+/** The snake is drawn by a GitHub Action in the profile repo, so check whether it exists yet and hand over the workflow. */
+function SnakeSetup({ login, withCount }: { login: string; withCount: boolean }) {
+  const [status, setStatus] = useState<SnakeStatus>("checking");
+  const [copied, setCopied] = useState(false);
+  const workflow = snakeWorkflow(withCount);
+
+  useEffect(() => {
+    fetch(snakeUrl(login), { method: "HEAD", cache: "no-store" }).then(
+      (res) => setStatus(res.ok ? "found" : "missing"),
+      () => setStatus("missing"),
+    );
+  }, [login]);
+
+  async function copy() {
+    await navigator.clipboard.writeText(workflow);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([workflow], { type: "text/yaml" }));
+    Object.assign(document.createElement("a"), { href: url, download: "snake.yml" }).click();
+    URL.revokeObjectURL(url);
+  }
+
+  const code = "rounded bg-code px-1 font-mono text-[11px] text-fg";
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-line-muted p-3 text-xs text-muted">
+      {status === "found" ? (
+        <p className="text-fg">
+          <span className="text-accent">✓</span> Your snake is already published from{" "}
+          <code className={code}>{login}/{login}</code>. Update the workflow only if you changed the count option.
+        </p>
+      ) : (
+        <p>
+          {status === "checking" ? "Checking your profile repo…" : "No snake found in your profile repo yet."} It&apos;s
+          drawn by a GitHub Action, so it needs a one-time setup:
+        </p>
+      )}
+      <ol className="list-decimal space-y-1 pl-4">
+        <li>
+          In <code className={code}>{login}/{login}</code>, add this file as <code className={code}>{SNAKE_WORKFLOW_PATH}</code>.
+        </li>
+        <li>
+          Open the repo&apos;s <b className="font-medium text-fg">Actions</b> tab, pick <b className="font-medium text-fg">Generate snake</b>{" "}
+          and click <b className="font-medium text-fg">Run workflow</b>. After that it refreshes every day.
+        </li>
+      </ol>
+      <div className="flex gap-2">
+        <button type="button" onClick={copy} className="rounded-md bg-accent px-2.5 py-1 font-medium text-white">
+          {copied ? "Copied" : "Copy workflow"}
+        </button>
+        <button type="button" onClick={download} className="rounded-md border border-line px-2.5 py-1 text-fg hover:bg-accent-soft">
+          Download snake.yml
+        </button>
+        <a
+          href={`https://github.com/${login}/${login}/new/main?filename=${encodeURIComponent(SNAKE_WORKFLOW_PATH)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="self-center text-accent hover:underline"
+        >
+          Create it on GitHub ↗
+        </a>
+      </div>
+    </div>
   );
 }
 

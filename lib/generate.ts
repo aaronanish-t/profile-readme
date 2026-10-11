@@ -1,3 +1,4 @@
+import { snakeMarkdown } from "./snake";
 import { techById, type Tech } from "./tech";
 import type { Profile, ReadmeOptions, Repo } from "./types";
 
@@ -139,7 +140,7 @@ function projects(o: ReadmeOptions, profile: Profile, cards: string): string {
 }
 
 function stats(o: ReadmeOptions, cards: string): string {
-  const { card, streak, topLangs, visitors, theme } = o.stats;
+  const { card, streak, topLangs, visitors, snake, snakeCount, theme } = o.stats;
   const u = encodeURIComponent(o.login);
   const imgs: string[] = [];
   if (card) imgs.push(`<img src="${cards}/stats?user=${u}&theme=${theme}" alt="GitHub stats" height="170" />`);
@@ -147,6 +148,7 @@ function stats(o: ReadmeOptions, cards: string): string {
   const out: string[] = [];
   if (imgs.length) out.push(`<p>\n  ${imgs.join("\n  ")}\n</p>`);
   if (streak) out.push(`<p>\n  <img src="${STREAK}?user=${u}&theme=${theme}&hide_border=true" alt="GitHub streak" />\n</p>`);
+  if (snake) out.push(snakeMarkdown(o.login, snakeCount));
   if (visitors) out.push(`![Profile views](https://komarev.com/ghpvc/?username=${u}&label=Profile%20views&color=0e75b6&style=flat)`);
   if (!out.length) return "";
   return ["## GitHub stats", ...out].join("\n\n");

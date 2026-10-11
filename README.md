@@ -8,6 +8,7 @@ Build the README that sits at the top of your GitHub profile. Enter a username a
 - **Detects your tech stack** from your own repos' languages and topics, ordered by how often each one shows up. Forks don't count. You can switch between shields.io badges and skillicons.dev icons.
 - **Picks featured projects**: your own non-archived repos, ranked by stars and then by most recent push. You can show them as a list or as repo cards.
 - **Draws its own stats cards.** The stats, most-used-languages and repo cards are SVGs served by this app from `/api/card/*`, so your profile doesn't break when a third-party card service goes down. The contribution streak comes from streak-stats.demolab.com, which uses the same theme names.
+- **Contribution snake** (optional). The snake eating your contribution graph, plus a "N contributions this year" line above it. It's drawn by a GitHub Action ([Platane/snk](https://github.com/Platane/snk)) in your profile repo, so the editor gives you the workflow file, checks whether your snake is already published, and the README points at the SVGs the Action publishes to an `output` branch.
 - **Saves your edits** in the browser, one draft per username. **Reset** starts over from GitHub.
 - **Shareable links**: `/?u=octocat` opens straight into that profile.
 
@@ -43,6 +44,7 @@ NEXT_PUBLIC_SITE_URL=https://your-deployment.example.com
 | `lib/defaults.ts` | First draft of the options from a profile |
 | `lib/generate.ts` | Options → markdown. Pure, and escapes everything that comes from GitHub |
 | `lib/cards.ts` | SVG stats, languages and repo cards |
+| `lib/snake.ts` | Contribution snake markdown and the GitHub Action that draws it |
 | `app/api/github/[username]` | Profile JSON for the editor |
 | `app/api/card/[kind]` | `stats`, `langs` and `repo` card images |
 | `components/` | Editor, live preview (sanitized, GitHub-style) and the page shell |

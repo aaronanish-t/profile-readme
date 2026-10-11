@@ -52,6 +52,6 @@ export function defaultOptions(profile: Profile): ReadmeOptions {
       selected: rankRepos(featurableRepos(profile)).slice(0, 4).map((r) => r.name),
       style: "list",
     },
-    stats: { card: true, streak: true, topLangs: true, visitors: false, theme: "default" },
+    stats: { card: true, streak: true, topLangs: true, visitors: false, snake: false, snakeCount: true, theme: "default" },
   };
 }

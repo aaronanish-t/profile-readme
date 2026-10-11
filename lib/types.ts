@@ -91,6 +91,10 @@ export type ReadmeOptions = {
     streak: boolean;
     topLangs: boolean;
     visitors: boolean;
+    /** Platane/snk contribution snake; needs the workflow from lib/snake.ts in the profile repo. */
+    snake: boolean;
+    /** "N contributions in YEAR" line above the snake, written by the same workflow. */
+    snakeCount: boolean;
     theme: StatsTheme;
   };
 };
